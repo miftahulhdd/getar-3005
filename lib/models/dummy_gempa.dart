@@ -1,7 +1,6 @@
 import 'gempa.dart';
 
-// Data sementara, disalin dari gempaterkini.json BMKG.
-// Nanti diganti dengan data asli dari API.
+// Sementara, nanti diganti dengan data asli dari API.
 const List<Map<String, dynamic>> _dummyJson = [
   {
     'Tanggal': '06 Des 2026',

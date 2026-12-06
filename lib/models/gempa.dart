@@ -1,4 +1,3 @@
-/// Satu data gempa dari BMKG.
 class Gempa {
   final String tanggal; // "06 Des 2026"
   final String jam; // "13:03:18 WIB"
@@ -22,7 +21,7 @@ class Gempa {
     required this.potensi,
   });
 
-  /// Mengubah Map hasil JSON menjadi objek Gempa.
+  // Mengubah Map hasil JSON menjadi objek Gempa.
   factory Gempa.fromJson(Map<String, dynamic> json) {
     return Gempa(
       tanggal: json['Tanggal'] as String,
@@ -37,8 +36,7 @@ class Gempa {
     );
   }
 
-  /// Alamat gambar shakemap. Nama filenya = waktu WIB (UTC+7)
-  /// dengan format yyyyMMddHHmmss, contoh: 20261206130318.mmi.jpg
+  // Alamat gambar shakemap dengan format yyyyMMddHHmmss, contoh: 20261206130318.mmi.jpg
   String get shakemapUrl {
     final wib = waktu.toUtc().add(const Duration(hours: 7));
     String dua(int n) => n.toString().padLeft(2, '0');
