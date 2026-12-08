@@ -40,7 +40,11 @@ class DetailPage extends StatelessWidget {
           ),
           _baris(Icons.vertical_align_bottom, 'Kedalaman', gempa.kedalaman),
           _baris(Icons.place, 'Koordinat', '${gempa.lintang}, ${gempa.bujur}'),
-          _baris(Icons.tsunami, 'Potensi', gempa.potensi),
+          // Baris ini hanya muncul kalau datanya ada (not null).
+          if (gempa.potensi != null)
+            _baris(Icons.tsunami, 'Potensi', gempa.potensi!),
+          if (gempa.dirasakan != null)
+            _baris(Icons.people, 'Dirasakan', gempa.dirasakan!),
           const SizedBox(height: 16),
           Text(
             'Peta Guncangan (Shakemap)',

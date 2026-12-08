@@ -30,4 +30,16 @@ void main() {
       'https://data.bmkg.go.id/DataMKG/TEWS/20261206130318.mmi.jpg',
     );
   });
+
+  test('shakemapUrl memakai field Shakemap kalau ada', () {
+    final gempa = Gempa.fromJson({
+      ...contohJson,
+      'Shakemap': '20261208125837.mmi.jpg',
+    });
+
+    expect(
+      gempa.shakemapUrl,
+      'https://data.bmkg.go.id/DataMKG/TEWS/20261208125837.mmi.jpg',
+    );
+  });
 }
