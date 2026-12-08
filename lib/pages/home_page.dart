@@ -44,7 +44,7 @@ class HomePage extends StatelessWidget {
       ),
       body: Column(
         children: [
-          // Banner muncul kalau timer menemukan gempa baru.
+          // Banner tetap di atas (tidak ikut di-scroll) agar tidak terlewat.
           if (provider.adaGempaBaru && terbaru != null)
             MaterialBanner(
               leading: const Icon(Icons.notifications_active),
@@ -61,36 +61,29 @@ class HomePage extends StatelessWidget {
               ],
             ),
 
-          // Kartu gempa paling baru dari autogempa.json
-          if (terbaru != null)
-            KartuGempaTerbaru(
-              gempa: terbaru,
-              onTap: () => _bukaDetail(context, terbaru),
-            ),
-
-          // Pilihan sumber daftar: Dirasakan / M5+
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<SumberGempa>(
-                segments: [
-                  for (final s in SumberGempa.values)
-                    ButtonSegment(value: s, label: Text(s.label)),
-                ],
-                selected: {provider.sumber},
-                onSelectionChanged: (pilihan) =>
-                    context.read<GempaProvider>().ubahSumber(pilihan.first),
-              ),
-            ),
-          ),
-
-          // Expanded = daftar mengisi sisa tinggi layar.
           Expanded(
-            // Tarik layar ke bawah untuk refresh (pull-to-refresh).
-            child: RefreshIndicator(
-              onRefresh: () => context.read<GempaProvider>().muatUlang(),
-              child: _isiDaftar(context, provider),
+            // NestedScrollView = bagian "header" di atas + daftar di bawah,
+            // di-scroll bersama seperti satu halaman.
+            child: NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                // 1. Kartu gempa terbaru: ikut ter-scroll lalu hilang ke atas.
+                if (terbaru != null)
+                  SliverToBoxAdapter(
+                    child: KartuGempaTerbaru(
+                      gempa: terbaru,
+                      onTap: () => _bukaDetail(context, terbaru),
+                    ),
+                  ),
+
+                // 2. Tombol Dirasakan / M5+: menempel (sticky) di atas.
+                PinnedHeaderSliver(child: _PilihanSumber(provider: provider)),
+              ],
+              // 3. Daftar gempa di bawah header.
+              body: RefreshIndicator(
+                // Tarik layar ke bawah untuk refresh (pull-to-refresh).
+                onRefresh: () => context.read<GempaProvider>().muatUlang(),
+                child: _isiDaftar(context, provider),
+              ),
             ),
           ),
         ],
@@ -151,6 +144,31 @@ class HomePage extends StatelessWidget {
           onTap: () => _bukaDetail(context, gempa),
         );
       },
+    );
+  }
+}
+
+// Tombol pilihan sumber daftar: Dirasakan / M5+.
+class _PilihanSumber extends StatelessWidget {
+  final GempaProvider provider;
+
+  const _PilihanSumber({required this.provider});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      // Diberi warna latar agar daftar yang lewat di belakangnya tertutup.
+      color: Theme.of(context).colorScheme.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: SegmentedButton<SumberGempa>(
+        segments: [
+          for (final s in SumberGempa.values)
+            ButtonSegment(value: s, label: Text(s.label)),
+        ],
+        selected: {provider.sumber},
+        onSelectionChanged: (pilihan) =>
+            context.read<GempaProvider>().ubahSumber(pilihan.first),
+      ),
     );
   }
 }
