@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../models/gempa.dart';
+import '../models/sumber_gempa.dart';
 
 // Error dengan pesan yang bisa langsung ditampilkan ke pengguna.
 class BmkgException implements Exception {
@@ -26,9 +27,26 @@ class BmkgService {
   // Kalau tidak dikirim, pakai http.Client() biasa.
   BmkgService({http.Client? client}) : _client = client ?? http.Client();
 
-  // GET daftar 15 gempa M5+ terbaru.
-  Future<List<Gempa>> ambilGempaTerkini() async {
-    final uri = Uri.parse('$_baseUrl/gempaterkini.json');
+  // GET daftar 15 gempa (dirasakan atau M5+).
+  Future<List<Gempa>> ambilDaftarGempa(SumberGempa sumber) async {
+    final data = await _ambilJson(sumber.namaFile);
+    final daftarJson = data['Infogempa']['gempa'] as List<dynamic>;
+
+    return daftarJson
+        .map((json) => Gempa.fromJson(json as Map<String, dynamic>))
+        .toList();
+  }
+
+  // GET satu gempa paling baru (autogempa.json).
+  // Bedanya di sini "gempa" berupa satu object, bukan list.
+  Future<Gempa> ambilGempaTerbaru() async {
+    final data = await _ambilJson('autogempa.json');
+    return Gempa.fromJson(data['Infogempa']['gempa'] as Map<String, dynamic>);
+  }
+
+  // Bagian yang sama untuk semua endpoint: get, timeout, cek statusCode, decode json.
+  Future<Map<String, dynamic>> _ambilJson(String namaFile) async {
+    final uri = Uri.parse('$_baseUrl/$namaFile');
 
     try {
       final response = await _client
@@ -41,12 +59,7 @@ class BmkgService {
         );
       }
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final daftarJson = data['Infogempa']['gempa'] as List<dynamic>;
-
-      return daftarJson
-          .map((json) => Gempa.fromJson(json as Map<String, dynamic>))
-          .toList();
+      return jsonDecode(response.body) as Map<String, dynamic>;
     } on TimeoutException {
       throw BmkgException('Koneksi lama banget. Periksa internet.');
     } on SocketException {

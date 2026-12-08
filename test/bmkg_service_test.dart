@@ -2,11 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:getar_3005/models/sumber_gempa.dart';
 import 'package:getar_3005/providers/gempa_provider.dart';
 import 'package:getar_3005/services/bmkg_services.dart';
 
 // Contoh body JSON palsu, bentuknya sama di gempaterkini.json dari BMKG.
-const _jsonPalsu = '''
+const _jsonDaftar = '''
 {"Infogempa":{"gempa":[
   {"Tanggal":"06 Des 2026","Jam":"13:03:18 WIB",
    "DateTime":"2026-12-06T06:03:18+00:00","Lintang":"6.25 LS",
@@ -21,20 +22,37 @@ const _jsonPalsu = '''
 ]}}
 ''';
 
+// Membuat JSON palsu autogempa.json ("gempa" berupa object, bukan list).
+String _jsonTerbaru(String dateTime, String shakemap) =>
+    '''
+{"Infogempa":{"gempa":{"Tanggal":"08 Des 2026","Jam":"12:56:01 WIB",
+ "DateTime":"$dateTime","Lintang":"8.50 LS","Bujur":"116.20 BT",
+ "Magnitude":"5.4","Kedalaman":"10 km","Wilayah":"Lombok",
+ "Potensi":"Tidak berpotensi tsunami","Dirasakan":"III Lombok",
+ "Shakemap":"$shakemap"}}}
+''';
+
 void main() {
   // MockClient = client HTTP palsu, tidak memakai internet asli.
+  // Jawabannya dibedakan berdasarkan file yang diminta.
   final clientSukses = MockClient((request) async {
-    return http.Response(_jsonPalsu, 200);
+    if (request.url.path.endsWith('autogempa.json')) {
+      return http.Response(
+        _jsonTerbaru('2026-12-08T05:56:01+00:00', '20261208125837.mmi.jpg'),
+        200,
+      );
+    }
+    return http.Response(_jsonDaftar, 200);
   });
 
   final clientGagal = MockClient((request) async {
     return http.Response('Server error', 500);
   });
 
-  test('ambilGempaTerkini mengubah JSON menjadi List<Gempa>', () async {
+  test('ambilDaftarGempa mengubah JSON menjadi List<Gempa>', () async {
     final service = BmkgService(client: clientSukses);
 
-    final hasil = await service.ambilGempaTerkini();
+    final hasil = await service.ambilDaftarGempa(SumberGempa.terkini);
 
     expect(hasil.length, 2);
     expect(hasil.first.magnitudo, 5.1);
@@ -43,7 +61,22 @@ void main() {
   test('statusCode bukan 200 melempar BmkgException', () async {
     final service = BmkgService(client: clientGagal);
 
-    expect(service.ambilGempaTerkini(), throwsA(isA<BmkgException>()));
+    expect(
+      service.ambilDaftarGempa(SumberGempa.dirasakan),
+      throwsA(isA<BmkgException>()),
+    );
+  });
+
+  test('ambilGempaTerbaru memakai nama Shakemap dari BMKG', () async {
+    final service = BmkgService(client: clientSukses);
+
+    final gempa = await service.ambilGempaTerbaru();
+
+    expect(gempa.dirasakan, 'III Lombok');
+    expect(
+      gempa.shakemapUrl,
+      'https://data.bmkg.go.id/DataMKG/TEWS/20261208125837.mmi.jpg',
+    );
   });
 
   test('GempaProvider menyaring gempa sesuai ambang', () async {
@@ -63,5 +96,29 @@ void main() {
 
     expect(provider.pesanError, isNotNull);
     expect(provider.isLoading, false);
+  });
+
+  test('GempaProvider mendeteksi gempa baru dari autogempa', () async {
+    // Isi autogempa palsu bisa diganti di tengah test.
+    var isiAutogempa = _jsonTerbaru('2026-12-08T05:56:01+00:00', 'a.mmi.jpg');
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('autogempa.json')) {
+        return http.Response(isiAutogempa, 200);
+      }
+      return http.Response(_jsonDaftar, 200);
+    });
+    final provider = GempaProvider(BmkgService(client: client));
+
+    // Pengecekan pertama: belum dianggap "baru".
+    await provider.cekGempaTerbaru();
+    expect(provider.adaGempaBaru, false);
+
+    // BMKG mengeluarkan gempa dengan waktu berbeda -> terdeteksi baru.
+    isiAutogempa = _jsonTerbaru('2026-12-08T07:10:00+00:00', 'b.mmi.jpg');
+    await provider.cekGempaTerbaru();
+    expect(provider.adaGempaBaru, true);
+
+    provider.tutupInfoGempaBaru();
+    expect(provider.adaGempaBaru, false);
   });
 }
