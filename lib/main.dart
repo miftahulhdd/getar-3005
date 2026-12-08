@@ -11,7 +11,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => GempaProvider(BmkgService())..muatGempa(),
+          create: (context) => GempaProvider(BmkgService())..mulai(),
         ),
       ],
       child: const GetarApp(),

@@ -1,19 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/gempa.dart';
+import '../models/sumber_gempa.dart';
 import '../providers/gempa_provider.dart';
 import '../widgets/gempa_tile.dart';
+import '../widgets/kartu_gempa_terbaru.dart';
 import 'detail_page.dart';
 import 'settings_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
+  void _bukaDetail(BuildContext context, Gempa gempa) {
+    // Kirim data lewat constructor DetailPage.
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => DetailPage(gempa: gempa)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // watch = halaman ini dibangun ulang setiap provider berubah.
+    final provider = context.watch<GempaProvider>();
+    final terbaru = provider.gempaTerbaru;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gempa Terkini'),
+        title: const Text('Getar.'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -27,21 +42,67 @@ class HomePage extends StatelessWidget {
           ),
         ],
       ),
-      // Tarik layar ke bawah untuk refresh (pull-to-refresh).
-      body: RefreshIndicator(
-        onRefresh: () => context.read<GempaProvider>().muatGempa(),
-        child: _isiHalaman(context),
+      body: Column(
+        children: [
+          // Banner muncul kalau timer menemukan gempa baru.
+          if (provider.adaGempaBaru && terbaru != null)
+            MaterialBanner(
+              leading: const Icon(Icons.notifications_active),
+              content: Text(
+                'Gempa baru! M ${terbaru.magnitudo.toStringAsFixed(1)} - '
+                '${terbaru.wilayah}',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      context.read<GempaProvider>().tutupInfoGempaBaru(),
+                  child: const Text('Tutup'),
+                ),
+              ],
+            ),
+
+          // Kartu gempa paling baru dari autogempa.json
+          if (terbaru != null)
+            KartuGempaTerbaru(
+              gempa: terbaru,
+              onTap: () => _bukaDetail(context, terbaru),
+            ),
+
+          // Pilihan sumber daftar: Dirasakan / M5+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<SumberGempa>(
+                segments: [
+                  for (final s in SumberGempa.values)
+                    ButtonSegment(value: s, label: Text(s.label)),
+                ],
+                selected: {provider.sumber},
+                onSelectionChanged: (pilihan) =>
+                    context.read<GempaProvider>().ubahSumber(pilihan.first),
+              ),
+            ),
+          ),
+
+          // Expanded = daftar mengisi sisa tinggi layar.
+          Expanded(
+            // Tarik layar ke bawah untuk refresh (pull-to-refresh).
+            child: RefreshIndicator(
+              onRefresh: () => context.read<GempaProvider>().muatUlang(),
+              child: _isiDaftar(context, provider),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   // Memilih tampilan sesuai 4 keadaan: loading, error, kosong, data.
-  Widget _isiHalaman(BuildContext context) {
-    // watch = halaman ini dibangun ulang setiap provider berubah.
-    final provider = context.watch<GempaProvider>();
+  Widget _isiDaftar(BuildContext context, GempaProvider provider) {
     final daftar = provider.gempaTersaring;
 
-    // 1. Loading (pertama kali, belum ada data sama sekali)
+    // 1. Loading (belum ada data sama sekali)
     if (provider.isLoading && provider.jumlahSemua == 0) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -53,7 +114,7 @@ class HomePage extends StatelessWidget {
         pesan: provider.pesanError!,
         tombol: FilledButton.icon(
           // read = hanya memanggil aksi, tidak perlu membangun ulang.
-          onPressed: () => context.read<GempaProvider>().muatGempa(),
+          onPressed: () => context.read<GempaProvider>().muatUlang(),
           icon: const Icon(Icons.refresh),
           label: const Text('Coba lagi'),
         ),
@@ -77,7 +138,7 @@ class HomePage extends StatelessWidget {
       itemBuilder: (context, index) {
         if (index == 0) {
           return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Text(
               'Menampilkan ${daftar.length} dari ${provider.jumlahSemua} '
               'gempa (M ≥ ${provider.ambang.toStringAsFixed(1)})',
@@ -87,13 +148,7 @@ class HomePage extends StatelessWidget {
         final gempa = daftar[index - 1];
         return GempaTile(
           gempa: gempa,
-          onTap: () {
-            // Kirim data lewat constructor DetailPage.
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => DetailPage(gempa: gempa)),
-            );
-          },
+          onTap: () => _bukaDetail(context, gempa),
         );
       },
     );
@@ -115,7 +170,7 @@ class _PesanTengah extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(32),
       children: [
-        const SizedBox(height: 80),
+        const SizedBox(height: 40),
         Icon(ikon, size: 64, color: Colors.grey),
         const SizedBox(height: 16),
         Text(pesan, textAlign: TextAlign.center),

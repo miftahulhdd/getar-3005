@@ -36,9 +36,9 @@ class SettingsPage extends StatelessWidget {
             title: Text('Ambang magnitudo: ${ambang.toStringAsFixed(1)}'),
             subtitle: Slider(
               value: ambang,
-              min: 5.0,
+              min: 3.0,
               max: 7.0,
-              divisions: 4, // 5.0, 5.5, 6.0, 6.5, 7.0
+              divisions: 4,
               label: ambang.toStringAsFixed(1),
               // read: hanya memanggil aksi.
               onChanged: (nilai) =>
