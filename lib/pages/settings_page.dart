@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/gempa_provider.dart';
 import 'login_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   void _keluar(BuildContext context) {
-    // Hapus SEMUA halaman di stack, lalu tampilkan loginpage.
+    // Hapus semua halaman di stack, lalu tampilkan loginpage.
     // (route) => false artinya jangan sisakan satupun halaman lama.
     Navigator.pushAndRemoveUntil(
       context,
@@ -17,6 +19,9 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // watch: slider ikut berubah saat nilai ambang berubah.
+    final ambang = context.watch<GempaProvider>().ambang;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
@@ -26,10 +31,19 @@ class SettingsPage extends StatelessWidget {
             title: Text('Akun'),
             subtitle: Text('Belum terhubung (Firebase menyusul)'),
           ),
-          const ListTile(
-            leading: Icon(Icons.tune),
-            title: Text('Ambang magnitudo'),
-            subtitle: Text('Segera hadir'),
+          ListTile(
+            leading: const Icon(Icons.tune),
+            title: Text('Ambang magnitudo: ${ambang.toStringAsFixed(1)}'),
+            subtitle: Slider(
+              value: ambang,
+              min: 5.0,
+              max: 7.0,
+              divisions: 4, // 5.0, 5.5, 6.0, 6.5, 7.0
+              label: ambang.toStringAsFixed(1),
+              // read: hanya memanggil aksi.
+              onChanged: (nilai) =>
+                  context.read<GempaProvider>().ubahAmbang(nilai),
+            ),
           ),
           const Divider(),
           ListTile(

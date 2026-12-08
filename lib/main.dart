@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'pages/login_page.dart';
+import 'providers/gempa_provider.dart';
+import 'services/bmkg_services.dart';
 
 void main() {
-  runApp(const GetarApp());
+  runApp(
+    // Provider dipasang di paling atas bair bisa diakses semua halaman.
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => GempaProvider(BmkgService())..muatGempa(),
+        ),
+      ],
+      child: const GetarApp(),
+    ),
+  );
 }
 
 class GetarApp extends StatelessWidget {
