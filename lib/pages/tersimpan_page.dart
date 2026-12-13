@@ -82,11 +82,7 @@ class TersimpanPage extends StatelessWidget {
           child: Card(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: warnaMagnitudo(gempa.magnitudo),
-                foregroundColor: Colors.white,
-                child: Text(gempa.magnitudo.toStringAsFixed(1)),
-              ),
+              leading: LingkaranMagnitudo(gempa: gempa),
               title: Text(gempa.wilayah),
               subtitle: Text(
                 '${gempa.tanggal} • ${gempa.jam}\n'

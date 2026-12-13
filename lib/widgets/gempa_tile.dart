@@ -9,6 +9,40 @@ Color warnaMagnitudo(double m) {
   return Colors.amber.shade700;
 }
 
+// Lingkaran berwarna berisi angka magnitudo.
+// Dibungkus Hero supaya lingkaran ini "terbang" dari daftar ke halaman detail.
+class LingkaranMagnitudo extends StatelessWidget {
+  final Gempa gempa;
+  final double radius;
+
+  const LingkaranMagnitudo({super.key, required this.gempa, this.radius = 20});
+
+  @override
+  Widget build(BuildContext context) {
+    return Hero(
+      // Tag harus sama di halaman asal dan tujuan, dan unik di tiap halaman.
+      tag: 'magnitudo-${gempa.id}',
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: warnaMagnitudo(gempa.magnitudo),
+        foregroundColor: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.all(radius * 0.2),
+          // FittedBox: angka mengecil sendiri kalau lingkarannya kecil
+          // (misalnya saat Hero sedang terbang dari ukuran kecil ke besar).
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              gempa.magnitudo.toStringAsFixed(1),
+              style: TextStyle(fontSize: radius * 0.75),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // Satu baris gempa di list.
 class GempaTile extends StatelessWidget {
   final Gempa gempa;
@@ -22,11 +56,7 @@ class GempaTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: warnaMagnitudo(gempa.magnitudo),
-          foregroundColor: Colors.white,
-          child: Text(gempa.magnitudo.toStringAsFixed(1)),
-        ),
+        leading: LingkaranMagnitudo(gempa: gempa),
         title: Text(gempa.wilayah),
         subtitle: Text(
           '${gempa.tanggal} • ${gempa.jam}\n'

@@ -27,22 +27,25 @@ class KartuGempaTerbaru extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              // Gambar shakemap kecil
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: Image.network(
-                    gempa.shakemapUrl,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return const Center(child: CircularProgressIndicator());
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      return const Icon(Icons.map_outlined, size: 40);
-                    },
+              // Gambar shakemap kecil. Hero: terbang ke gambar besar di detail.
+              Hero(
+                tag: 'shakemap-${gempa.id}', // sama persis dengan di DetailPage
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: Image.network(
+                      gempa.shakemapUrl,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const Center(child: CircularProgressIndicator());
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        return const Icon(Icons.map_outlined, size: 40);
+                      },
+                    ),
                   ),
                 ),
               ),

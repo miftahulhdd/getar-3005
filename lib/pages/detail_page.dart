@@ -36,17 +36,8 @@ class DetailPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: CircleAvatar(
-              radius: 40,
-              backgroundColor: warnaMagnitudo(gempa.magnitudo),
-              foregroundColor: Colors.white,
-              child: Text(
-                gempa.magnitudo.toStringAsFixed(1),
-                style: const TextStyle(fontSize: 28),
-              ),
-            ),
-          ),
+          // Hero: lingkaran ini "mendarat" dari lingkaran kecil di daftar.
+          Center(child: LingkaranMagnitudo(gempa: gempa, radius: 40)),
           const SizedBox(height: 12),
           Text(
             gempa.wilayah,
@@ -72,34 +63,42 @@ class DetailPage extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(
-              gempa.shakemapUrl,
-              // Ditampilkan selama gambar masih di dw.
-              loadingBuilder: (context, child, progress) {
-                if (progress == null) return child; // selesai
-                return const SizedBox(
-                  height: 200,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              },
-              // Ditampilkan kalau gambar gagal di load.
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  height: 200,
-                  color: Colors.grey.shade200,
-                  alignment: Alignment.center,
-                  child: const Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.image_not_supported, size: 48),
-                      SizedBox(height: 8),
-                      Text('Shakemap belum tersedia'),
-                    ],
-                  ),
-                );
-              },
+          // Hero: gambar "mendarat" dari shakemap kecil di kartu gempa terbaru.
+          Hero(
+            tag: 'shakemap-${gempa.id}',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                gempa.shakemapUrl,
+                // Ditampilkan selama gambar masih di dw.
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child; // selesai
+                  return const SizedBox(
+                    height: 200,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                },
+                // Ditampilkan kalau gambar gagal di load.
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 200,
+                    color: Colors.grey.shade200,
+                    alignment: Alignment.center,
+                    // FittedBox: isi mengecil saat Hero terbang dari kotak
+                    // kecil, supaya tidak meluber (overflow).
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Column(
+                        children: [
+                          Icon(Icons.image_not_supported, size: 48),
+                          SizedBox(height: 8),
+                          Text('Shakemap belum tersedia'),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
           const SizedBox(height: 16),
