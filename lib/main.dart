@@ -5,6 +5,8 @@ import 'pages/login_page.dart';
 import 'providers/gempa_provider.dart';
 import 'services/bmkg_services.dart';
 import 'services/pengaturan_services.dart';
+import 'providers/tersimpan_provider.dart';
+import 'services/database_services.dart';
 
 void main() {
   runApp(
@@ -14,6 +16,9 @@ void main() {
         ChangeNotifierProvider(
           create: (context) =>
               GempaProvider(BmkgService(), PengaturanService())..mulai(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => TersimpanProvider(DatabaseService())..muat(),
         ),
       ],
       child: const GetarApp(),
