@@ -5,6 +5,7 @@ import '../models/gempa_tersimpan.dart';
 import '../providers/tersimpan_provider.dart';
 import '../widgets/gempa_tile.dart';
 import 'detail_page.dart';
+import '../widgets/snackbar_singkat.dart';
 
 class TersimpanPage extends StatelessWidget {
   const TersimpanPage({super.key});
@@ -76,9 +77,7 @@ class TersimpanPage extends StatelessWidget {
           ),
           onDismissed: (_) {
             context.read<TersimpanProvider>().hapus(gempa);
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('${gempa.wilayah} dihapus')));
+            tampilkanPesan(context, '${gempa.wilayah} dihapus');
           },
           child: Card(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/gempa.dart';
 import '../providers/tersimpan_provider.dart';
 import '../widgets/gempa_tile.dart';
-import 'tersimpan_page.dart';
+import '../widgets/snackbar_singkat.dart';
 
 class DetailPage extends StatelessWidget {
   final Gempa gempa; // diterima dari HomePage
@@ -110,26 +110,14 @@ class DetailPage extends StatelessWidget {
     await context.read<TersimpanProvider>().simpan(gempa);
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Gempa disimpan'),
-        action: SnackBarAction(
-          label: 'Lihat',
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const TersimpanPage()),
-          ),
-        ),
-      ),
-    );
+    tampilkanPesan(context, 'Gempa disimpan');
   }
 
   Future<void> _hapus(BuildContext context) async {
     await context.read<TersimpanProvider>().hapus(gempa);
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Dihapus dari Tersimpan')));
+    tampilkanPesan(context, 'Dihapus dari Tersimpan');
   }
 
   // Widget kecil untuk satu baris informasi.
