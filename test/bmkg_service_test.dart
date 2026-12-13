@@ -5,6 +5,8 @@ import 'package:http/testing.dart';
 import 'package:getar_3005/models/sumber_gempa.dart';
 import 'package:getar_3005/providers/gempa_provider.dart';
 import 'package:getar_3005/services/bmkg_services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:getar_3005/services/pengaturan_services.dart';
 
 // Contoh body JSON palsu, bentuknya sama di gempaterkini.json dari BMKG.
 const _jsonDaftar = '''
@@ -37,6 +39,8 @@ bool _mintaGempaTerbaru(http.Request request) =>
     request.url.path == '/publik/gempa';
 
 void main() {
+  // shared_preferences palsu (kosong) untuk setiap test, tanpa HP.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   // MockClient = client HTTP palsu, tidak memakai internet asli.
   // Jawabannya dibedakan berdasarkan file yang diminta.
   final clientSukses = MockClient((request) async {
@@ -100,7 +104,12 @@ void main() {
   test(
     'GempaProvider: default tanpa filter, lalu menyaring sesuai ambang',
     () async {
-      final provider = GempaProvider(BmkgService(client: clientSukses));
+      final provider = GempaProvider(
+        BmkgService(
+          client: clientSukses,
+        ), // clientGagal / client sesuai aslinya
+        PengaturanService(),
+      );
 
       await provider.muatGempa();
       expect(provider.ambang, isNull); // default: tidak ada filter
@@ -115,7 +124,10 @@ void main() {
   );
 
   test('GempaProvider menyimpan pesan error saat gagal', () async {
-    final provider = GempaProvider(BmkgService(client: clientGagal));
+    final provider = GempaProvider(
+      BmkgService(client: clientGagal), // clientGagal / client sesuai aslinya
+      PengaturanService(),
+    );
 
     await provider.muatGempa();
 
@@ -132,7 +144,10 @@ void main() {
       }
       return http.Response(_jsonDaftar, 200);
     });
-    final provider = GempaProvider(BmkgService(client: client));
+    final provider = GempaProvider(
+      BmkgService(client: client), // clientGagal / client sesuai aslinya
+      PengaturanService(),
+    );
 
     // Pengecekan pertama: belum dianggap "baru".
     await provider.cekGempaTerbaru();

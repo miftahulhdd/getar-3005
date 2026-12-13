@@ -27,6 +27,10 @@ class Gempa {
     this.shakemap,
   });
 
+  // Penanda unik satu gempa: waktu kejadian (UTC) dalam format ISO 8601,
+  // contoh "2026-12-12T11:20:37.000Z". Dipakai di SQLite dan pengaturan.
+  String get id => waktu.toUtc().toIso8601String();
+
   // Mengubah Map hasil JSON menjadi objek Gempa.
   factory Gempa.fromJson(Map<String, dynamic> json) {
     return Gempa(

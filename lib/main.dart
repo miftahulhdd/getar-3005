@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'pages/login_page.dart';
 import 'providers/gempa_provider.dart';
 import 'services/bmkg_services.dart';
+import 'services/pengaturan_services.dart';
 
 void main() {
   runApp(
@@ -11,7 +12,8 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => GempaProvider(BmkgService())..mulai(),
+          create: (context) =>
+              GempaProvider(BmkgService(), PengaturanService())..mulai(),
         ),
       ],
       child: const GetarApp(),
