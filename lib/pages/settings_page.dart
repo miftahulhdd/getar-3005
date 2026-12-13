@@ -3,26 +3,26 @@ import 'package:provider/provider.dart';
 
 import '../providers/gempa_provider.dart';
 import '../widgets/info_sumber.dart';
-import 'login_page.dart';
+import '../services/auth_services.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  void _keluar(BuildContext context) {
-    // Hapus semua halaman di stack, lalu tampilkan loginpage.
-    // (route) => false artinya jangan sisakan satupun halaman lama.
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (context) => const LoginPage()),
-      (route) => false,
-    );
+  Future<void> _keluar(BuildContext context) async {
+    // Ambil service dulu, karena setelah pop halaman ini sudah ditutup.
+    final auth = context.read<AuthService>();
+    // Tutup semua halaman di atas halaman pertama (gerbang login).
+    Navigator.popUntil(context, (route) => route.isFirst);
+    // Gerbang mendengar authStateChanges, lalu otomatis menampilkan LoginPage.
+    await auth.keluar();
   }
 
   @override
   Widget build(BuildContext context) {
     // watch: slider ikut berubah saat nilai ambang berubah.
     final ambang = context.watch<GempaProvider>().ambang;
-
+    // Email akun yang sedang login (di dalam build pakai watch, bukan read).
+    final email = context.watch<AuthService>().penggunaSekarang?.email;
     // Posisi paling kiri slider artinya "tanpa filter".
     const posisiSemua = 2.0;
     final teksAmbang = ambang == null
@@ -38,10 +38,10 @@ class SettingsPage extends StatelessWidget {
           Expanded(
             child: ListView(
               children: [
-                const ListTile(
-                  leading: Icon(Icons.person),
-                  title: Text('Akun'),
-                  subtitle: Text('Belum terhubung (Firebase menyusul)'),
+                ListTile(
+                  leading: const Icon(Icons.person),
+                  title: const Text('Akun'),
+                  subtitle: Text(email ?? '-'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.tune),

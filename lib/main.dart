@@ -1,18 +1,30 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'pages/login_page.dart';
+import 'firebase_options.dart';
 import 'providers/gempa_provider.dart';
 import 'services/bmkg_services.dart';
 import 'services/pengaturan_services.dart';
 import 'providers/tersimpan_provider.dart';
 import 'services/database_services.dart';
+import 'services/auth_services.dart';
+import 'widgets/gerbang_login.dart';
 
-void main() {
+// async: main menunggu Firebase siap dulu sebelum aplikasi tampil.
+Future<void> main() async {
+  // Wajib dipanggil sebelum memakai plugin (Firebase) sebelum runApp.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Menyambungkan aplikasi ke proyek Firebase milik kita
+  // (data proyeknya ada di firebase_options.dart buatan flutterfire).
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   runApp(
     // Provider dipasang di paling atas bair bisa diakses semua halaman.
     MultiProvider(
       providers: [
+        // Provider biasa (bukan ChangeNotifier): cukup berbagi satu objek.
+        Provider(create: (context) => AuthService()),
         ChangeNotifierProvider(
           create: (context) =>
               GempaProvider(BmkgService(), PengaturanService())..mulai(),
@@ -38,7 +50,8 @@ class GetarApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD84315)),
         useMaterial3: true,
       ),
-      home: const LoginPage(),
+      // Gerbang memilih LoginPage atau HomePage sesuai status login.
+      home: const GerbangLogin(),
     );
   }
 }
