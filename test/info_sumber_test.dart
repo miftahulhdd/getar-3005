@@ -11,8 +11,12 @@ void main() {
       const MaterialApp(home: Scaffold(body: InfoSumber())),
     );
 
-    expect(find.text('Copyright © @miftahulhdd'), findsOneWidget);
-    expect(find.textContaining('Sumber Data: BMKG'), findsOneWidget);
-    expect(find.textContaining('bmkg.go.id'), findsOneWidget);
+    expect(find.text('Copyright © 2026 miftahulhdd'), findsOneWidget);
+    expect(
+      find.text(
+        'Sumber Data: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)',
+      ),
+      findsOneWidget,
+    );
   });
 }
