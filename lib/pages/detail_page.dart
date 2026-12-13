@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/gempa.dart';
+import '../providers/tersimpan_provider.dart';
 import '../widgets/gempa_tile.dart';
+import 'tersimpan_page.dart';
 
 class DetailPage extends StatelessWidget {
   final Gempa gempa; // diterima dari HomePage
@@ -11,7 +14,24 @@ class DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Gempa')),
+      appBar: AppBar(
+        title: const Text('Detail Gempa'),
+        actions: [
+          // watch: ikon berubah (isi/kosong) setelah disimpan/dihapus.
+          if (context.watch<TersimpanProvider>().sudahDisimpan(gempa))
+            IconButton(
+              icon: const Icon(Icons.bookmark),
+              tooltip: 'Hapus dari Tersimpan',
+              onPressed: () => _hapus(context),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.bookmark_border),
+              tooltip: 'Simpan gempa',
+              onPressed: () => _simpan(context),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -84,6 +104,32 @@ class DetailPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _simpan(BuildContext context) async {
+    await context.read<TersimpanProvider>().simpan(gempa);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Gempa disimpan'),
+        action: SnackBarAction(
+          label: 'Lihat',
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const TersimpanPage()),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _hapus(BuildContext context) async {
+    await context.read<TersimpanProvider>().hapus(gempa);
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Dihapus dari Tersimpan')));
   }
 
   // Widget kecil untuk satu baris informasi.

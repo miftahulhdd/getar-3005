@@ -8,6 +8,7 @@ import '../widgets/gempa_tile.dart';
 import '../widgets/kartu_gempa_terbaru.dart';
 import 'detail_page.dart';
 import 'settings_page.dart';
+import 'tersimpan_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -37,6 +38,16 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Getar.'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.bookmarks_outlined),
+            tooltip: 'Gempa tersimpan',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const TersimpanPage()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Pengaturan',
