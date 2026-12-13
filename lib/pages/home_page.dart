@@ -116,11 +116,12 @@ class HomePage extends StatelessWidget {
 
     // 3. Kosong
     if (daftar.isEmpty) {
+      final ambang = provider.ambang;
       return _PesanTengah(
         ikon: Icons.inbox_outlined,
-        pesan:
-            'Tidak ada gempa dengan magnitudo '
-            '≥ ${provider.ambang.toStringAsFixed(1)}',
+        pesan: ambang == null
+            ? 'Belum ada data gempa.'
+            : 'Tidak ada gempa dengan magnitudo ≥ ${ambang.toStringAsFixed(1)}',
       );
     }
 
@@ -132,10 +133,7 @@ class HomePage extends StatelessWidget {
         if (index == 0) {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(
-              'Menampilkan ${daftar.length} dari ${provider.jumlahSemua} '
-              'gempa (M ≥ ${provider.ambang.toStringAsFixed(1)})',
-            ),
+            child: Text(_keterangan(provider, daftar.length)),
           );
         }
         final gempa = daftar[index - 1];
@@ -146,6 +144,14 @@ class HomePage extends StatelessWidget {
       },
     );
   }
+}
+
+// Teks di atas daftar, berbeda kalau filter aktif atau tidak.
+String _keterangan(GempaProvider provider, int jumlahTampil) {
+  final ambang = provider.ambang;
+  if (ambang == null) return 'Menampilkan semua $jumlahTampil gempa';
+  return 'Menampilkan $jumlahTampil dari ${provider.jumlahSemua} gempa '
+      '(M ≥ ${ambang.toStringAsFixed(1)})';
 }
 
 // Tombol pilihan sumber daftar: Dirasakan / M5+.

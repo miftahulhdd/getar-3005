@@ -22,6 +22,12 @@ class SettingsPage extends StatelessWidget {
     // watch: slider ikut berubah saat nilai ambang berubah.
     final ambang = context.watch<GempaProvider>().ambang;
 
+    // Posisi paling kiri slider artinya "tanpa filter".
+    const posisiSemua = 2.0;
+    final teksAmbang = ambang == null
+        ? 'Semua'
+        : 'M ≥ ${ambang.toStringAsFixed(1)}';
+
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
@@ -33,16 +39,26 @@ class SettingsPage extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.tune),
-            title: Text('Ambang magnitudo: ${ambang.toStringAsFixed(1)}'),
-            subtitle: Slider(
-              value: ambang,
-              min: 3.0,
-              max: 7.0,
-              divisions: 4,
-              label: ambang.toStringAsFixed(1),
-              // read: hanya memanggil aksi.
-              onChanged: (nilai) =>
-                  context.read<GempaProvider>().ubahAmbang(nilai),
+            title: Text('Filter magnitudo: $teksAmbang'),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Slider(
+                  value: ambang ?? posisiSemua,
+                  min: posisiSemua,
+                  max: 7.0,
+                  divisions: 5, // Semua, 3, 4, 5, 6, 7
+                  label: teksAmbang,
+                  // read: hanya memanggil aksi.
+                  // Geser ke paling kiri = filter dimatikan (null).
+                  onChanged: (nilai) => context
+                      .read<GempaProvider>()
+                      .ubahAmbang(nilai <= posisiSemua ? null : nilai),
+                ),
+                const Text(
+                  'Geser ke paling kiri untuk menampilkan semua gempa.',
+                ),
+              ],
             ),
           ),
           const Divider(),

@@ -17,7 +17,7 @@ class GempaProvider extends ChangeNotifier {
   List<Gempa> _semuaGempa = [];
   bool _isLoading = false;
   String? _pesanError;
-  double _ambang = 3.0;
+  double? _ambang; // null = tidak ada filter (defaultnya)
   SumberGempa _sumber = SumberGempa.dirasakan;
 
   // ---- Gempa terbaru (autogempa.json) ----
@@ -28,15 +28,18 @@ class GempaProvider extends ChangeNotifier {
   // Getter. halaman hanya boleh baca, tidak mengubah langsung.
   bool get isLoading => _isLoading;
   String? get pesanError => _pesanError;
-  double get ambang => _ambang;
+  double? get ambang => _ambang;
   SumberGempa get sumber => _sumber;
   int get jumlahSemua => _semuaGempa.length;
   Gempa? get gempaTerbaru => _gempaTerbaru;
   bool get adaGempaBaru => _adaGempaBaru;
 
-  // Gempa yang magnitudonya >= ambang.
-  List<Gempa> get gempaTersaring =>
-      _semuaGempa.where((g) => g.magnitudo >= _ambang).toList();
+  // Gempa yang magnitudonya >= ambang. Kalau tidak ada filter, kembalikan semua.
+  List<Gempa> get gempaTersaring {
+    final batas = _ambang;
+    if (batas == null) return _semuaGempa;
+    return _semuaGempa.where((g) => g.magnitudo >= batas).toList();
+  }
 
   // Dipanggil sekali saat aplikasi dibuka.
   void mulai() {
@@ -95,7 +98,7 @@ class GempaProvider extends ChangeNotifier {
     muatGempa();
   }
 
-  void ubahAmbang(double nilai) {
+  void ubahAmbang(double? nilai) { // null = matikan filter.
     _ambang = nilai;
     notifyListeners();
   }
