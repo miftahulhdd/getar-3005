@@ -9,6 +9,7 @@ import '../widgets/kartu_gempa_terbaru.dart';
 import 'detail_page.dart';
 import 'settings_page.dart';
 import 'tersimpan_page.dart';
+import '../widgets/info_sumber.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -146,7 +147,8 @@ class HomePage extends StatelessWidget {
     // 4. Data
     // ListView.builder agar hanya membangun item yang terlihat di layar.
     return ListView.builder(
-      itemCount: daftar.length + 1, // +1 untuk baris keterangan di atas
+      // +2: baris keterangan di atas dan info sumber di paling bawah
+      itemCount: daftar.length + 2,
       itemBuilder: (context, index) {
         if (index == 0) {
           return Padding(
@@ -154,6 +156,7 @@ class HomePage extends StatelessWidget {
             child: Text(_keterangan(provider, daftar.length)),
           );
         }
+        if (index == daftar.length + 1) return const InfoSumber();
         final gempa = daftar[index - 1];
         return GempaTile(
           gempa: gempa,
@@ -220,6 +223,12 @@ class _PesanTengah extends StatelessWidget {
           const SizedBox(height: 16),
           Center(child: tombol),
         ],
+        if (tombol != null) ...[
+          const SizedBox(height: 16),
+          Center(child: tombol),
+        ],
+        const SizedBox(height: 40),
+        const InfoSumber(),
       ],
     );
   }

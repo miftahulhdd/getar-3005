@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/gempa_provider.dart';
+import '../widgets/info_sumber.dart';
 import 'login_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -30,43 +31,56 @@ class SettingsPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
-      body: ListView(
+      // Column: daftar pengaturan mengisi layar (Expanded),
+      // info sumber menempel di paling bawah.
+      body: Column(
         children: [
-          const ListTile(
-            leading: Icon(Icons.person),
-            title: Text('Akun'),
-            subtitle: Text('Belum terhubung (Firebase menyusul)'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.tune),
-            title: Text('Filter magnitudo: $teksAmbang'),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Expanded(
+            child: ListView(
               children: [
-                Slider(
-                  value: ambang ?? posisiSemua,
-                  min: posisiSemua,
-                  max: 7.0,
-                  divisions: 5, // Semua, 3, 4, 5, 6, 7
-                  label: teksAmbang,
-                  // read: hanya memanggil aksi.
-                  // Geser ke paling kiri = filter dimatikan (null).
-                  onChanged: (nilai) => context
-                      .read<GempaProvider>()
-                      .ubahAmbang(nilai <= posisiSemua ? null : nilai),
+                const ListTile(
+                  leading: Icon(Icons.person),
+                  title: Text('Akun'),
+                  subtitle: Text('Belum terhubung (Firebase menyusul)'),
                 ),
-                const Text(
-                  'Geser ke paling kiri untuk menampilkan semua gempa.',
+                ListTile(
+                  leading: const Icon(Icons.tune),
+                  title: Text('Filter magnitudo: $teksAmbang'),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Slider(
+                        value: ambang ?? posisiSemua,
+                        min: posisiSemua,
+                        max: 7.0,
+                        divisions: 5, // Semua, 3, 4, 5, 6, 7
+                        label: teksAmbang,
+                        // read: hanya memanggil aksi.
+                        // Geser ke paling kiri = filter dimatikan (null).
+                        onChanged: (nilai) => context
+                            .read<GempaProvider>()
+                            .ubahAmbang(nilai <= posisiSemua ? null : nilai),
+                      ),
+                      const Text(
+                        'Geser ke paling kiri untuk menampilkan semua gempa.',
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: Colors.red),
+                  title: const Text(
+                    'Keluar',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                  onTap: () => _keluar(context),
                 ),
               ],
             ),
           ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Keluar', style: TextStyle(color: Colors.red)),
-            onTap: () => _keluar(context),
-          ),
+          // SafeArea: jangan tertutup garis navigasi HP di bawah.
+          const SafeArea(top: false, child: InfoSumber()),
         ],
       ),
     );

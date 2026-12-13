@@ -5,6 +5,7 @@ import '../models/gempa.dart';
 import '../providers/tersimpan_provider.dart';
 import '../widgets/gempa_tile.dart';
 import '../widgets/snackbar_singkat.dart';
+import '../widgets/info_sumber.dart';
 
 class DetailPage extends StatelessWidget {
   final Gempa gempa; // diterima dari HomePage
@@ -101,6 +102,8 @@ class DetailPage extends StatelessWidget {
               },
             ),
           ),
+          const SizedBox(height: 16),
+          const InfoSumber(), // hak cipta + sumber data, paling bawah
         ],
       ),
     );
