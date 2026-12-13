@@ -49,6 +49,7 @@ class GetarApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD84315)),
         useMaterial3: true,
+        fontFamily: 'Plus Jakarta Sans', // font default aplikasi
       ),
       // Gerbang memilih LoginPage atau HomePage sesuai status login.
       home: const GerbangLogin(),
