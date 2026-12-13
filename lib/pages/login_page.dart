@@ -80,7 +80,12 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.waves, size: 72, color: warna.primary),
+                  // Logo dari aset lokal (didaftarkan di pubspec.yaml).
+                  Image.asset(
+                    'assets/images/logo.png',
+                    height: 96,
+                    semanticLabel: 'Logo Getar',
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Getar',
