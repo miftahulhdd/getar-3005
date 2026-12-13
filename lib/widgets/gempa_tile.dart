@@ -19,22 +19,36 @@ class LingkaranMagnitudo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final latar = warnaMagnitudo(gempa.magnitudo);
+    // Latar terang (kuning/oranye) -> angka hitam, latar gelap (merah) -> putih,
+    // supaya angka selalu kontras dan mudah dibaca (aksesibilitas).
+    final warnaAngka =
+        ThemeData.estimateBrightnessForColor(latar) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+
     return Hero(
       // Tag harus sama di halaman asal dan tujuan, dan unik di tiap halaman.
       tag: 'magnitudo-${gempa.id}',
-      child: CircleAvatar(
-        radius: radius,
-        backgroundColor: warnaMagnitudo(gempa.magnitudo),
-        foregroundColor: Colors.white,
-        child: Padding(
-          padding: EdgeInsets.all(radius * 0.2),
-          // FittedBox: angka mengecil sendiri kalau lingkarannya kecil
-          // (misalnya saat Hero sedang terbang dari ukuran kecil ke besar).
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              gempa.magnitudo.toStringAsFixed(1),
-              style: TextStyle(fontSize: radius * 0.75),
+      // Semantics: pembaca layar (TalkBack) menyebut "Magnitudo 3.8",
+      // bukan hanya "3.8".
+      child: Semantics(
+        label: 'Magnitudo ${gempa.magnitudo.toStringAsFixed(1)}',
+        excludeSemantics: true, // teks angka di dalamnya tidak dibaca dua kali
+        child: CircleAvatar(
+          radius: radius,
+          backgroundColor: latar,
+          foregroundColor: warnaAngka,
+          child: Padding(
+            padding: EdgeInsets.all(radius * 0.2),
+            // FittedBox: angka mengecil sendiri kalau lingkarannya kecil
+            // (misalnya saat Hero sedang terbang dari ukuran kecil ke besar).
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                gempa.magnitudo.toStringAsFixed(1),
+                style: TextStyle(fontSize: radius * 0.75),
+              ),
             ),
           ),
         ),

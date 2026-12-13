@@ -23,6 +23,7 @@ class SettingsPage extends StatelessWidget {
     final ambang = context.watch<GempaProvider>().ambang;
     // Email akun yang sedang login (di dalam build pakai watch, bukan read).
     final email = context.watch<AuthService>().penggunaSekarang?.email;
+    final warnaKeluar = Theme.of(context).colorScheme.error;
     // Posisi paling kiri slider artinya "tanpa filter".
     const posisiSemua = 2.0;
     final teksAmbang = ambang == null
@@ -69,11 +70,10 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.red),
-                  title: const Text(
-                    'Keluar',
-                    style: TextStyle(color: Colors.red),
-                  ),
+                  // Warna error dari tema: tetap merah, tapi lebih gelap
+                  // sehingga kontrasnya cukup (Colors.red terlalu terang).
+                  leading: Icon(Icons.logout, color: warnaKeluar),
+                  title: Text('Keluar', style: TextStyle(color: warnaKeluar)),
                   onTap: () => _keluar(context),
                 ),
               ],

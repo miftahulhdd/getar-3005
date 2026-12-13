@@ -75,6 +75,8 @@ class DetailPage extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: Image.network(
                 gempa.shakemapUrl,
+                // Dibacakan pembaca layar sebagai pengganti gambar.
+                semanticLabel: 'Peta guncangan gempa ${gempa.wilayah}',
                 // Ditampilkan selama gambar masih di dw.
                 loadingBuilder: (context, child, progress) {
                   if (progress == null) return child; // selesai

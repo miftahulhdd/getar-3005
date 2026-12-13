@@ -37,6 +37,8 @@ class KartuGempaTerbaru extends StatelessWidget {
                     height: 80,
                     child: Image.network(
                       gempa.shakemapUrl,
+                      // Dibacakan pembaca layar sebagai pengganti gambar.
+                      semanticLabel: 'Peta guncangan gempa ${gempa.wilayah}',
                       fit: BoxFit.cover,
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;

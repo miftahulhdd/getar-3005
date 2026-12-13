@@ -35,4 +35,18 @@ void main() {
 
     expect(find.text('Email wajib diisi'), findsOneWidget);
   });
+
+  testWidgets('Halaman login menampilkan logo dari aset lokal', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_aplikasi());
+    await tester.pump();
+
+    expect(
+      find.image(const AssetImage('assets/images/logo.png')),
+      findsOneWidget,
+    );
+    // Pembaca layar menyebut gambar ini sebagai "Logo Getar".
+    expect(find.bySemanticsLabel('Logo Getar'), findsOneWidget);
+    semantics.dispose();
+  });
 }
