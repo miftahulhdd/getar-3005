@@ -74,7 +74,7 @@ class DetailPage extends StatelessWidget {
                     children: [
                       Icon(Icons.image_not_supported, size: 48),
                       SizedBox(height: 8),
-                      Text('Shakemap tidak tersedia'),
+                      Text('Shakemap belum tersedia'),
                     ],
                   ),
                 );

@@ -38,21 +38,31 @@ class Gempa {
       lintang: json['Lintang'] as String,
       bujur: json['Bujur'] as String,
       wilayah: json['Wilayah'] as String,
-      potensi: json['Potensi'] as String?,
-      dirasakan: json['Dirasakan'] as String?,
-      shakemap: json['Shakemap'] as String?,
+      potensi: _isiAtauNull(json['Potensi']),
+      dirasakan: _isiAtauNull(json['Dirasakan']),
+      shakemap: _isiAtauNull(json['Shakemap']),
     );
   }
 
-  // Alamat gambar shakemap.
-  String get shakemapUrl {
-    const base = 'https://data.bmkg.go.id/DataMKG/TEWS';
+  // BMKG kadang mengirim teks kosong, misalnya "Dirasakan": "".
+  // Teks kosong dianggap sama dengan tidak ada (null).
+  static String? _isiAtauNull(Object? nilai) {
+    final teks = nilai as String?;
+    if (teks == null || teks.trim().isEmpty) return null;
+    return teks;
+  }
 
-    // 1. Kalau BMKG memberi nama filenya, pakai itu (pasti benar).
+  // Alamat gambar shakemap: https://cdn.bmkg.go.id/{Shakemap}
+  String get shakemapUrl {
+    const base = 'https://cdn.bmkg.go.id';
+
+    // 1. Kalau BMKG memberi nama filenya (hanya gempa terbaru), pakai itu.
     if (shakemap != null) return '$base/$shakemap';
 
-    // 2. Kalau tidak, tebak dari waktu gempa (WIB) dengan format
-    //    yyyyMMddHHmmss. Kadang meleset -> ditangani errorBuilder.
+    // 2. Kalau tidak, tebak dari waktu gempa (WIB): yyyyMMddHHmmss.mmi.jpg
+    //    Untuk gempa "Dirasakan" tebakan ini cocok. Untuk M5+ sering
+    //    meleset karena peta dibuat beberapa menit setelah gempa,
+    //    dan kalau meleset, errorBuilder yang menangani.
     final wib = waktu.toUtc().add(const Duration(hours: 7));
     String dua(int n) => n.toString().padLeft(2, '0');
     final nama =

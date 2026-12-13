@@ -25,10 +25,7 @@ void main() {
   test('shakemapUrl memakai waktu WIB', () {
     final gempa = Gempa.fromJson(contohJson);
 
-    expect(
-      gempa.shakemapUrl,
-      'https://data.bmkg.go.id/DataMKG/TEWS/20261206130318.mmi.jpg',
-    );
+    expect(gempa.shakemapUrl, 'https://cdn.bmkg.go.id/20261206130318.mmi.jpg');
   });
 
   test('shakemapUrl memakai field Shakemap kalau ada', () {
@@ -37,9 +34,12 @@ void main() {
       'Shakemap': '20261208125837.mmi.jpg',
     });
 
-    expect(
-      gempa.shakemapUrl,
-      'https://data.bmkg.go.id/DataMKG/TEWS/20261208125837.mmi.jpg',
-    );
+    expect(gempa.shakemapUrl, 'https://cdn.bmkg.go.id/20261208125837.mmi.jpg');
+  });
+
+  test('Dirasakan berisi teks kosong dianggap null', () {
+    final gempa = Gempa.fromJson({...contohJson, 'Dirasakan': ''});
+
+    expect(gempa.dirasakan, isNull);
   });
 }

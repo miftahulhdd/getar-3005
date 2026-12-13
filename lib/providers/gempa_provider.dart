@@ -98,7 +98,8 @@ class GempaProvider extends ChangeNotifier {
     muatGempa();
   }
 
-  void ubahAmbang(double? nilai) { // null = matikan filter.
+  void ubahAmbang(double? nilai) {
+    // null = matikan filter.
     _ambang = nilai;
     notifyListeners();
   }

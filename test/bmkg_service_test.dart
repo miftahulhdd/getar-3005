@@ -22,7 +22,7 @@ const _jsonDaftar = '''
 ]}}
 ''';
 
-// Membuat JSON palsu autogempa.json ("gempa" berupa object, bukan list).
+// Membuat JSON palsu gempa terbaru ("gempa" berupa object, bukan list).
 String _jsonTerbaru(String dateTime, String shakemap) =>
     '''
 {"Infogempa":{"gempa":{"Tanggal":"08 Des 2026","Jam":"12:56:01 WIB",
@@ -32,11 +32,15 @@ String _jsonTerbaru(String dateTime, String shakemap) =>
  "Shakemap":"$shakemap"}}}
 ''';
 
+// Gempa terbaru ada di alamat dasar: https://www.bmkg.go.id/publik/gempa
+bool _mintaGempaTerbaru(http.Request request) =>
+    request.url.path == '/publik/gempa';
+
 void main() {
   // MockClient = client HTTP palsu, tidak memakai internet asli.
   // Jawabannya dibedakan berdasarkan file yang diminta.
   final clientSukses = MockClient((request) async {
-    if (request.url.path.endsWith('autogempa.json')) {
+    if (_mintaGempaTerbaru(request)) {
       return http.Response(
         _jsonTerbaru('2026-12-08T05:56:01+00:00', '20261208125837.mmi.jpg'),
         200,
@@ -47,6 +51,23 @@ void main() {
 
   final clientGagal = MockClient((request) async {
     return http.Response('Server error', 500);
+  });
+
+  test('service memanggil alamat BMKG yang baru', () async {
+    final alamat = <String>[];
+    final client = MockClient((request) async {
+      alamat.add(request.url.toString());
+      return http.Response(_jsonDaftar, 200);
+    });
+    final service = BmkgService(client: client);
+
+    await service.ambilDaftarGempa(SumberGempa.dirasakan);
+    await service.ambilDaftarGempa(SumberGempa.terkini);
+
+    expect(alamat, [
+      'https://www.bmkg.go.id/publik/gempa/dirasakan',
+      'https://www.bmkg.go.id/publik/gempa/m5',
+    ]);
   });
 
   test('ambilDaftarGempa mengubah JSON menjadi List<Gempa>', () async {
@@ -73,21 +94,25 @@ void main() {
     final gempa = await service.ambilGempaTerbaru();
 
     expect(gempa.dirasakan, 'III Lombok');
-    expect(
-      gempa.shakemapUrl,
-      'https://data.bmkg.go.id/DataMKG/TEWS/20261208125837.mmi.jpg',
-    );
+    expect(gempa.shakemapUrl, 'https://cdn.bmkg.go.id/20261208125837.mmi.jpg');
   });
 
-  test('GempaProvider menyaring gempa sesuai ambang', () async {
-    final provider = GempaProvider(BmkgService(client: clientSukses));
+  test(
+    'GempaProvider: default tanpa filter, lalu menyaring sesuai ambang',
+    () async {
+      final provider = GempaProvider(BmkgService(client: clientSukses));
 
-    await provider.muatGempa();
-    expect(provider.gempaTersaring.length, 2);
+      await provider.muatGempa();
+      expect(provider.ambang, isNull); // default: tidak ada filter
+      expect(provider.gempaTersaring.length, 2);
 
-    provider.ubahAmbang(6.0);
-    expect(provider.gempaTersaring.length, 1);
-  });
+      provider.ubahAmbang(6.0);
+      expect(provider.gempaTersaring.length, 1);
+
+      provider.ubahAmbang(null); // filter dimatikan lagi
+      expect(provider.gempaTersaring.length, 2);
+    },
+  );
 
   test('GempaProvider menyimpan pesan error saat gagal', () async {
     final provider = GempaProvider(BmkgService(client: clientGagal));
@@ -102,7 +127,7 @@ void main() {
     // Isi autogempa palsu bisa diganti di tengah test.
     var isiAutogempa = _jsonTerbaru('2026-12-08T05:56:01+00:00', 'a.mmi.jpg');
     final client = MockClient((request) async {
-      if (request.url.path.endsWith('autogempa.json')) {
+      if (_mintaGempaTerbaru(request)) {
         return http.Response(isiAutogempa, 200);
       }
       return http.Response(_jsonDaftar, 200);

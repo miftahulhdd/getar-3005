@@ -1,10 +1,10 @@
 // Pilihan sumber daftar gempa dari BMKG.
 enum SumberGempa {
-  dirasakan('gempadirasakan.json', 'Dirasakan'),
-  terkini('gempaterkini.json', 'M5+');
+  dirasakan('/dirasakan', 'Dirasakan'),
+  terkini('/m5', 'M5+');
 
-  const SumberGempa(this.namaFile, this.label);
+  const SumberGempa(this.path, this.label);
 
-  final String namaFile; // nama file JSON di server BMKG
+  final String path; // bagian akhir URL, ditempel setelah alamat dasar BMKG
   final String label; // teks yang tampil di tombol
 }

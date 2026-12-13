@@ -19,7 +19,9 @@ class BmkgException implements Exception {
 
 // Semua urusan HTTP ke BMKG di sini, pisah dari widget.
 class BmkgService {
-  static const _baseUrl = 'https://data.bmkg.go.id/DataMKG/TEWS';
+  // Alamat baru BMKG (alamat lama data.bmkg.go.id/DataMKG/TEWS sudah
+  // dialihkan/redirect ke sini).
+  static const _baseUrl = 'https://www.bmkg.go.id/publik/gempa';
 
   final http.Client _client;
 
@@ -29,7 +31,7 @@ class BmkgService {
 
   // GET daftar 15 gempa (dirasakan atau M5+).
   Future<List<Gempa>> ambilDaftarGempa(SumberGempa sumber) async {
-    final data = await _ambilJson(sumber.namaFile);
+    final data = await _ambilJson(sumber.path);
     final daftarJson = data['Infogempa']['gempa'] as List<dynamic>;
 
     return daftarJson
@@ -37,16 +39,16 @@ class BmkgService {
         .toList();
   }
 
-  // GET satu gempa paling baru (autogempa.json).
+  // GET satu gempa paling baru (dulu: autogempa.json).
   // Bedanya di sini "gempa" berupa satu object, bukan list.
   Future<Gempa> ambilGempaTerbaru() async {
-    final data = await _ambilJson('autogempa.json');
+    final data = await _ambilJson(''); // alamat dasar = gempa terbaru
     return Gempa.fromJson(data['Infogempa']['gempa'] as Map<String, dynamic>);
   }
 
   // Bagian yang sama untuk semua endpoint: get, timeout, cek statusCode, decode json.
-  Future<Map<String, dynamic>> _ambilJson(String namaFile) async {
-    final uri = Uri.parse('$_baseUrl/$namaFile');
+  Future<Map<String, dynamic>> _ambilJson(String path) async {
+    final uri = Uri.parse('$_baseUrl$path');
 
     try {
       final response = await _client

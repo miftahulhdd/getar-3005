@@ -13,10 +13,17 @@ class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   void _bukaDetail(BuildContext context, Gempa gempa) {
+    // Kalau gempa ini sama dengan gempa terbaru, pakai data gempa terbaru
+    // karena hanya data itu yang punya nama file Shakemap yang pasti benar.
+    final terbaru = context.read<GempaProvider>().gempaTerbaru;
+    final data = (terbaru != null && terbaru.waktu == gempa.waktu)
+        ? terbaru
+        : gempa;
+
     // Kirim data lewat constructor DetailPage.
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => DetailPage(gempa: gempa)),
+      MaterialPageRoute(builder: (context) => DetailPage(gempa: data)),
     );
   }
 
