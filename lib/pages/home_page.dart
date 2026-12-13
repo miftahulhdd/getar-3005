@@ -223,10 +223,6 @@ class _PesanTengah extends StatelessWidget {
           const SizedBox(height: 16),
           Center(child: tombol),
         ],
-        if (tombol != null) ...[
-          const SizedBox(height: 16),
-          Center(child: tombol),
-        ],
         const SizedBox(height: 40),
         const InfoSumber(),
       ],
