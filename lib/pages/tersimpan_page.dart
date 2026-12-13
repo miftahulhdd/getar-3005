@@ -91,6 +91,7 @@ class TersimpanPage extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               isThreeLine: true,
+              titleAlignment: ListTileTitleAlignment.center,
               trailing: IconButton(
                 icon: const Icon(Icons.edit_note),
                 tooltip: 'Tulis catatan',

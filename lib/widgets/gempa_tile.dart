@@ -63,6 +63,9 @@ class GempaTile extends StatelessWidget {
           'Kedalaman ${gempa.kedalaman}',
         ),
         isThreeLine: true,
+        // Material 3: kalau isThreeLine, leading & trailing menempel di atas.
+        // center = lingkaran dan panah berada di tengah atas-bawah kartu.
+        titleAlignment: ListTileTitleAlignment.center,
         trailing: const Icon(Icons.chevron_right),
       ),
     );
