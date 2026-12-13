@@ -14,23 +14,28 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // watch: ikon bookmark ikut berubah setelah disimpan/dihapus.
+    final tersimpan = context.watch<TersimpanProvider>().sudahDisimpan(gempa);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Detail Gempa'),
         actions: [
-          // watch: ikon berubah (isi/kosong) setelah disimpan/dihapus.
-          if (context.watch<TersimpanProvider>().sudahDisimpan(gempa))
-            IconButton(
-              icon: const Icon(Icons.bookmark),
-              tooltip: 'Hapus dari Tersimpan',
-              onPressed: () => _hapus(context),
-            )
-          else
-            IconButton(
-              icon: const Icon(Icons.bookmark_border),
-              tooltip: 'Simpan gempa',
-              onPressed: () => _simpan(context),
+          IconButton(
+            tooltip: tersimpan ? 'Hapus dari Tersimpan' : 'Simpan gempa',
+            onPressed: () => tersimpan ? _hapus(context) : _simpan(context),
+            // AnimatedSwitcher: saat child berganti, ikon lama mengecil
+            // dan ikon baru membesar (animasi implisit).
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                tersimpan ? Icons.bookmark : Icons.bookmark_border,
+                // key berbeda = AnimatedSwitcher tahu ikonnya sudah berganti.
+                key: ValueKey(tersimpan),
+              ),
             ),
+          ),
         ],
       ),
       body: ListView(
