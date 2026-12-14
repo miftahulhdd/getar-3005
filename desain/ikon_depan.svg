@@ -1,0 +1,11 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Lapisan depan ikon adaptif: hanya gambar putih, latar transparan.
+       flutter_launcher_icons memberi jarak 16% di tiap sisi, jadi gambar
+       otomatis masuk ke zona aman yang tidak terpotong launcher. -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="20" opacity="0.16">
+    <circle cx="512" cy="512" r="250"/>
+    <circle cx="512" cy="512" r="360"/>
+  </g>
+  <polyline fill="none" stroke="#FFFFFF" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"
+    points="150,512 318,512 368,436 430,650 500,250 572,800 640,382 696,588 742,474 776,512 874,512"/>
+</svg>
