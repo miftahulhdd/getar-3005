@@ -123,6 +123,14 @@ class GempaProvider extends ChangeNotifier {
     _pengaturan.simpanAmbang(nilai); // simpan agar diingat
   }
 
+  // Khusus debug: berpura-pura gempa terakhir yang pernah dilihat berbeda,
+  // sehingga gempa terbaru dari BMKG dianggap "baru" dan banner muncul.
+  // Datanya tetap data asli BMKG, hanya ingatan id-nya yang diganti.
+  Future<void> simulasiGempaBaru() async {
+    _idGempaTerakhir = 'simulasi';
+    await cekGempaTerbaru();
+  }
+
   void tutupInfoGempaBaru() {
     _adaGempaBaru = false;
     notifyListeners();

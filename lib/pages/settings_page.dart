@@ -5,6 +5,8 @@ import '../providers/gempa_provider.dart';
 import '../widgets/info_sumber.dart';
 import '../services/auth_services.dart';
 
+import 'package:flutter/foundation.dart';
+
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
@@ -68,6 +70,17 @@ class SettingsPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Hanya ada di mode debug (flutter run), tidak ikut ke APK release.
+                if (kDebugMode)
+                  ListTile(
+                    leading: const Icon(Icons.bug_report),
+                    title: const Text('Simulasikan gempa baru'),
+                    subtitle: const Text('Khusus debug: memunculkan banner'),
+                    onTap: () {
+                      context.read<GempaProvider>().simulasiGempaBaru();
+                      Navigator.pop(context); // kembali ke beranda
+                    },
+                  ),
                 const Divider(),
                 ListTile(
                   // Warna error dari tema: tetap merah, tapi lebih gelap
